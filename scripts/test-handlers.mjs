@@ -37,7 +37,8 @@ const deniedMutations = await handleRequestRide(
   { client, tokens, allowMutations: false, fetchImpl }
 );
 assert.equal(deniedMutations.isError, true);
-assert.match(JSON.stringify(deniedMutations.structuredContent), /USER_ACTION_REQUIRED|NINENINE_ALLOW_MUTATIONS/);
+assert.equal("structuredContent" in deniedMutations, false);
+assert.match(deniedMutations.content?.[0]?.text ?? "", /USER_ACTION_REQUIRED|NINENINE_ALLOW_MUTATIONS/);
 assert.equal(fetches, 0, "request-ride must not hit 99 when mutations are off");
 
 fetches = 0;
@@ -46,7 +47,8 @@ const deniedIntent = await handleRequestRide(
   { client, tokens, allowMutations: true, fetchImpl }
 );
 assert.equal(deniedIntent.isError, true);
-assert.match(JSON.stringify(deniedIntent.structuredContent), /explicit_user_intent/);
+assert.equal("structuredContent" in deniedIntent, false);
+assert.match(deniedIntent.content?.[0]?.text ?? "", /explicit_user_intent/);
 assert.equal(fetches, 0, "request-ride must not hit 99 without explicit_user_intent");
 
 const deniedLogout = await handleLogout({ response_format: "json" }, { tokens });
@@ -63,7 +65,8 @@ const guestPay = await handleRequestRide(
   { client: guestClient, tokens: guestTokens, allowMutations: true, fetchImpl }
 );
 assert.equal(guestPay.isError, true);
-assert.match(JSON.stringify(guestPay.structuredContent), /guest/i);
+assert.equal("structuredContent" in guestPay, false);
+assert.match(guestPay.content?.[0]?.text ?? "", /guest/i);
 assert.equal(fetches, 0);
 
 fetches = 0;
@@ -80,7 +83,8 @@ const guestCancel = await handleCancelRide(
   { client: guestClient, tokens: guestTokens, allowMutations: true, fetchImpl }
 );
 assert.equal(guestCancel.isError, true);
-assert.match(JSON.stringify(guestCancel.structuredContent), /guest/i);
+assert.equal("structuredContent" in guestCancel, false);
+assert.match(guestCancel.content?.[0]?.text ?? "", /guest/i);
 assert.equal(fetches, 0);
 
 console.log(JSON.stringify({ ok: true, suite: "handlers", fetches }, null, 2));

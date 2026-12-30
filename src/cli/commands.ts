@@ -122,7 +122,7 @@ async function runCall(args: string[]): Promise<number> {
     }
   }
   const result = await fn(input);
-  process.stdout.write(`${JSON.stringify(result.structuredContent ?? { ok: !result.isError }, null, 2)}\n`);
+  process.stdout.write(`${JSON.stringify(result.structuredContent ?? (result.isError ? { ok: false, error: result.content?.[0]?.text ?? "Unknown error" } : { ok: true }), null, 2)}\n`);
   return result.isError ? 1 : 0;
 }
 
